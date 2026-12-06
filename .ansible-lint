@@ -1,0 +1,14 @@
+---
+profile: production
+
+exclude_paths:
+  - .github/
+  - ansible/collections/
+  - tests/
+
+# Skip rules that conflict with the lab's container-based testing model.
+skip_list:
+  - fqcn[action-core]  # handled; kept off for template-only lookups
+
+warn_list:
+  - experimental
