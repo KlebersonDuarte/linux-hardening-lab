@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 env:
-  ANSIBLE_CONFIG: ansible/ansible.cfg
+  ANSIBLE_CONFIG: ${{ github.workspace }}/ansible/ansible.cfg
 
 jobs:
   lint:
