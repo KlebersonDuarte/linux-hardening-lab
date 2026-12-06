@@ -1,0 +1,37 @@
+---
+- name: Ensure the admin groups exist
+  ansible.builtin.group:
+    name: "{{ item }}"
+    state: present
+  loop: "{{ admin_groups }}"
+
+- name: Create the admin user
+  ansible.builtin.user:
+    name: "{{ admin_user }}"
+    groups: "{{ admin_groups }}"
+    append: true
+    shell: /bin/bash
+    create_home: true
+    state: present
+
+- name: Check for a committed admin public key
+  ansible.builtin.stat:
+    path: "{{ role_path }}/files/{{ admin_pubkey_file }}"
+  register: admin_key_file
+
+- name: Install the admin authorized key
+  ansible.posix.authorized_key:
+    user: "{{ admin_user }}"
+    key: "{{ lookup('ansible.builtin.file', role_path ~ '/files/' ~ admin_pubkey_file) }}"
+    state: present
+    exclusive: true
+  when: admin_key_file.stat.exists
+
+- name: Grant passwordless sudo to the admin user
+  ansible.builtin.copy:
+    dest: "/etc/sudoers.d/90-{{ admin_user }}"
+    content: "{{ admin_user }} ALL=(ALL) NOPASSWD:ALL\n"
+    owner: root
+    group: root
+    mode: "0440"
+    validate: visudo -cf %s

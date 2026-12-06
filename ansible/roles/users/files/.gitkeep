@@ -1,0 +1,2 @@
+# Drop the admin public key here as admin_authorized_key.pub (see group_vars/all.yml).
+# Public keys are safe to commit; private keys must never be committed.

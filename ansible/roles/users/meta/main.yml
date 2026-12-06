@@ -1,0 +1,16 @@
+---
+galaxy_info:
+  author: Kleberson Duarte
+  description: Create the key-only admin account and its sudo access.
+  license: MIT
+  min_ansible_version: "2.15"
+  platforms:
+    - name: Ubuntu
+      versions:
+        - jammy
+        - noble
+  galaxy_tags:
+    - hardening
+    - security
+    - ubuntu
+dependencies: []
