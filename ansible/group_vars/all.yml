@@ -1,0 +1,55 @@
+---
+# Global defaults for the hardening lab. Override per inventory as needed.
+
+# Controls whether roles run tasks that cannot work inside an unprivileged or
+# container environment (ufw, auditd service, some sysctl keys). Set to false
+# on a real VM to enable the full control set.
+lab_in_container: true
+
+# Admin account created and used for key-only SSH access.
+admin_user: labadmin
+admin_groups: [sudo]
+# Path, relative to the users role files/, holding the admin public key.
+# Commit no secrets: the owner drops their key at files/admin_authorized_key.pub
+admin_pubkey_file: admin_authorized_key.pub
+
+# Timezone applied by the common role.
+system_timezone: America/Sao_Paulo
+
+# Base packages installed on every host.
+common_packages:
+  - vim
+  - curl
+  - ca-certificates
+  - unattended-upgrades
+  - apt-listchanges
+
+# SSH hardening.
+ssh_port: 22
+ssh_permit_root_login: "no"
+ssh_password_authentication: "no"
+ssh_max_auth_tries: 3
+ssh_login_grace_time: 30
+ssh_allow_users: "{{ admin_user }}"
+ssh_kex_algorithms: >-
+  curve25519-sha256,curve25519-sha256@libssh.org,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512
+ssh_ciphers: >-
+  chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com,aes256-ctr
+ssh_macs: >-
+  hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,umac-128-etm@openssh.com
+
+# Firewall (ufw) allowed inbound ports.
+firewall_allowed_tcp_ports:
+  - 22
+  - 80
+  - 443
+
+# fail2ban sshd jail.
+fail2ban_bantime: 1h
+fail2ban_findtime: 10m
+fail2ban_maxretry: 5
+
+# Reverse proxy (nginx + self-signed TLS).
+reverse_proxy_server_name: lab.local
+reverse_proxy_cert_path: /etc/nginx/tls/selfsigned.crt
+reverse_proxy_key_path: /etc/nginx/tls/selfsigned.key
