@@ -28,18 +28,10 @@ jobs:
 
   converge:
     runs-on: ubuntu-latest
+    container: ubuntu:24.04
     steps:
+      - name: Install git
+        run: apt-get update -qq && apt-get install -y -qq git
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Install Ansible
-        run: pip install "ansible-core>=2.16"
-      - name: Install collections
-        run: ansible-galaxy collection install -r ansible/requirements.yml
-      - name: Syntax check
-        working-directory: ansible
-        run: ansible-playbook -i inventories/docker/hosts.yml site.yml --syntax-check
-      - name: Check-mode run (container profile)
-        working-directory: ansible
-        run: ansible-playbook -i inventories/docker/hosts.yml site.yml --check --diff
+      - name: Converge twice and check idempotence
+        run: bash tests/converge.sh "$GITHUB_WORKSPACE"
