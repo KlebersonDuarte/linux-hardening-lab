@@ -12,17 +12,16 @@ yamllint .
 ansible-lint
 ```
 
-## Syntax and container check-mode
+## Converge and idempotence
 
-The Docker inventory targets the local host with `lab_in_container: true`, so
-the playbook can be parsed and dry-run without a remote machine:
+`tests/converge.sh` installs Ansible in a disposable Ubuntu 24.04 container,
+applies the playbook, then applies it again and fails if the second run
+reports any change. CI runs the same script; locally:
 
 ```bash
-cd ansible
-ansible-playbook -i inventories/docker/hosts.yml site.yml --syntax-check
-ansible-playbook -i inventories/docker/hosts.yml site.yml --check --diff
+docker run --rm -v "$PWD:/src:ro" ubuntu:24.04 bash /src/tests/converge.sh
 ```
 
-For a full converge, run the same playbook without `--check` inside a
-systemd-enabled Ubuntu 24.04 container (or the Hyper-V VM with
-`lab_in_container: false`).
+The Docker inventory sets `lab_in_container: true`, which skips the steps that
+need systemd or a real kernel (service management and the firewall). Run the playbook
+against the Hyper-V VM with `lab_in_container: false` to exercise those too.
